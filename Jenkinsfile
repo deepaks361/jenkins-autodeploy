@@ -14,19 +14,16 @@ pipeline {
   }
 
   triggers {
-    // Trigger immediately on GitHub Webhook push events
     githubPush()
-    // Fallback SCM polling every 2 minutes for local Windows setups without public webhook tunnels
     pollSCM('H/2 * * * *')
   }
 
   environment {
-    APP_NAME            = 'jenkins-autodeploy'
-    NODE_ENV            = 'production'
-    CI                  = 'true'
-    // Inside Docker container, /var/deploy_target is bind-mounted to the local Windows directory (e.g., C:\AutoDeploy\www)
-    DEPLOY_TARGET_DIR   = "${env.DEPLOY_TARGET_DIR ?: '/var/deploy_target'}"
-    STAGE_TEMP_DIR      = "${env.WORKSPACE}/.deploy_staging"
+    APP_NAME          = 'jenkins-autodeploy'
+    NODE_ENV          = 'production'
+    CI                = 'true'
+    DEPLOY_TARGET_DIR = "${env.DEPLOY_TARGET_DIR ?: '/var/deploy_target'}"
+    STAGE_TEMP_DIR    = "${env.WORKSPACE}/.deploy_staging"
   }
 
   stages {
@@ -121,7 +118,6 @@ EOF
           mkdir -p "${STAGE_TEMP_DIR}"
           cp -r dist/. "${STAGE_TEMP_DIR}/"
 
-          # Clear previous site assets safely and sync new build
           find "${DEPLOY_TARGET_DIR}" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
           cp -r "${STAGE_TEMP_DIR}/." "${DEPLOY_TARGET_DIR}/"
 
@@ -137,9 +133,9 @@ EOF
     }
   }
 
-  
   post {
     success {
+      // Archive before cleanWs() removes the workspace.
       archiveArtifacts artifacts: 'dist/.deploy-manifest.json',
                        fingerprint: true,
                        allowEmptyArchive: false
@@ -161,4 +157,4 @@ EOF
       )
     }
   }
-
+}
