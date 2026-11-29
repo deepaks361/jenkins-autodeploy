@@ -54,7 +54,7 @@ pipeline {
         sh '''
           node -v
           npm -v
-          npm ci --no-audit --no-fund
+          npm ci --include=dev --no-audit --no-fund
         '''
       }
     }
