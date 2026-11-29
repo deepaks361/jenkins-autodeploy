@@ -147,7 +147,7 @@ EOF
       echo "Build #${BUILD_NUMBER} FAILED."
     }
 
-    always {
+    cleanup {
       sh 'rm -rf "${STAGE_TEMP_DIR}" || true'
       cleanWs(
         cleanWhenNotBuilt: false,
