@@ -63,6 +63,27 @@ try {
     }
     $Context.Response.Close()
   }
+
 } finally {
-  $Listener.Stop()
+  if ($null -ne $Listener) {
+    try {
+      if ($Listener.IsListening) {
+        $Listener.Stop()
+      }
+    }
+    catch [System.ObjectDisposedException] {
+      Write-Host "Listener was already stopped."
+    }
+    catch {
+      Write-Warning "Listener cleanup: $($_.Exception.Message)"
+    }
+
+    try {
+      $Listener.Close()
+    }
+    catch [System.ObjectDisposedException] {
+      # Already disposed; nothing else to clean up.
+    }
+  }
 }
+
