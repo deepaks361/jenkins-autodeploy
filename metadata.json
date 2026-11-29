@@ -1,0 +1,6 @@
+{
+  "name": "Jenkins AutoDeploy",
+  "description": "Automated GitHub to Jenkins to Local Windows Website Deployment System with 3D CI/CD Topology and live pipeline telemetry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

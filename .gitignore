@@ -1,0 +1,12 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+deployed-site/
+.autodeploy-config.json
+.autodeploy-history.json
+.autodeploy-logs.json

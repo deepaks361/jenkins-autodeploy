@@ -1,0 +1,29 @@
+services:
+  jenkins:
+    build:
+      context: .
+      dockerfile: Dockerfile.jenkins
+    container_name: jenkins-autodeploy
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=true
+      - DEPLOY_TARGET_DIR=/var/deploy_target
+    volumes:
+      # Persistent Jenkins configuration, jobs, and build history
+      - jenkins_home:/var/jenkins_home
+      # Bind-mount the local Windows deployment folder into the Jenkins container
+      # On Windows PowerShell, set WINDOWS_DEPLOY_DIR=C:\AutoDeploy\www or use the default ./deployed-site
+      - ${WINDOWS_DEPLOY_DIR:-./deployed-site}:/var/deploy_target
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/login || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 45s
+
+volumes:
+  jenkins_home:
+    driver: local

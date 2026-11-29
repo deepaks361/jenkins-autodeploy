@@ -1,0 +1,32 @@
+# Custom Jenkins LTS Image with Node.js 22 LTS, Git, and CLI utilities
+FROM jenkins/jenkins:lts-jdk17
+
+USER root
+
+# Install Node.js 22 LTS and essential build verification tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    ca-certificates \
+    gnupg \
+    git \
+    jq \
+    && mkdir -p /etc/apt/keyrings \
+    && curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+    && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_22.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list \
+    && apt-get update && apt-get install -y --no-install-recommends nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Prepare local Windows bind-mount target directory inside container
+RUN mkdir -p /var/deploy_target && chown -R jenkins:jenkins /var/deploy_target
+
+USER jenkins
+
+# Pre-install recommended CI/CD plugins
+RUN jenkins-plugin-cli --plugins \
+    git \
+    github \
+    workflow-aggregator \
+    pipeline-stage-view \
+    pipeline-rest-api \
+    timestamper \
+    ws-cleanup
