@@ -137,17 +137,28 @@ EOF
     }
   }
 
+  
   post {
     success {
-      echo "Build #${BUILD_NUMBER} (${GIT_COMMIT_SHORT}) deployed cleanly to ${DEPLOY_TARGET_DIR}."
-      archiveArtifacts artifacts: 'dist/.deploy-manifest.json', fingerprint: true
+      archiveArtifacts artifacts: 'dist/.deploy-manifest.json',
+                       fingerprint: true,
+                       allowEmptyArchive: false
+
+      echo "Build #${BUILD_NUMBER} (${GIT_COMMIT_SHORT}) deployed successfully to ${DEPLOY_TARGET_DIR}."
     }
+
     failure {
-      echo "Build #${BUILD_NUMBER} FAILED. Previous deployment directory state was not overwritten unless deploy stage failed mid-copy."
+      echo "Build #${BUILD_NUMBER} FAILED."
     }
+
     always {
       sh 'rm -rf "${STAGE_TEMP_DIR}" || true'
-      cleanWs(cleanWhenNotBuilt: false, deleteDirs: true, disableDeferredWipeout: true, notFailBuild: true)
+      cleanWs(
+        cleanWhenNotBuilt: false,
+        deleteDirs: true,
+        disableDeferredWipeout: true,
+        notFailBuild: true
+      )
     }
   }
-}
+
