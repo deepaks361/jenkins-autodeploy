@@ -1019,6 +1019,43 @@ async function startServer() {
     });
   });
 
+  // Public, read-only status for the static deployment monitor.
+  // Never expose settings, credentials, raw logs, or build-trigger operations here.
+  app.get('/api/public/status', async (_req: Request, res: Response) => {
+    const cfg = readConfig();
+    const status = await fetchJenkinsStatus(cfg);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({
+      generatedAt: new Date().toISOString(),
+      jenkins: {
+        connected: status.connected,
+        version: status.version,
+        mode: status.mode,
+        jobName: status.jobName,
+        jobExists: status.jobExists,
+        inQueue: status.inQueue,
+        error: status.connected ? null : status.error,
+        builds: status.builds.slice(0, 10).map((build) => ({
+          number: build.number,
+          result: build.result,
+          building: build.building,
+          timestamp: build.timestamp,
+          durationMs: build.durationMs,
+          commitShort: build.commitShort,
+        })),
+        stats: {
+          totalBuilds: status.stats.totalBuilds,
+          successCount: status.stats.successCount,
+          failedCount: status.stats.failedCount,
+          abortedCount: status.stats.abortedCount,
+          buildingCount: status.stats.buildingCount,
+          successRate: status.stats.successRate,
+          avgDurationMs: status.stats.avgDurationMs,
+        },
+      },
+    });
+  });
+
   app.get('/api/jenkins/status', async (_req: Request, res: Response) => {
     const cfg = readConfig();
     const status = await fetchJenkinsStatus(cfg);

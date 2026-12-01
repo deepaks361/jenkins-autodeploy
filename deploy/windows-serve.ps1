@@ -39,6 +39,30 @@ try {
   while ($Listener.IsListening) {
     $Context = $Listener.GetContext()
     $RelPath = $Context.Request.Url.AbsolutePath.TrimStart('/')
+
+    # Proxy only sanitized read-only Jenkins status to the Express backend.
+    if ($RelPath -eq "api/public/status") {
+      try {
+        $ProxyResponse = Invoke-WebRequest -Uri "http://127.0.0.1:9000/api/public/status" -Method Get -UseBasicParsing -TimeoutSec 6
+        $ProxyBytes = [System.Text.Encoding]::UTF8.GetBytes($ProxyResponse.Content)
+        $Context.Response.StatusCode = [int]$ProxyResponse.StatusCode
+        $Context.Response.ContentType = "application/json; charset=utf-8"
+        $Context.Response.Headers.Add("Cache-Control", "no-store")
+        $Context.Response.ContentLength64 = $ProxyBytes.Length
+        $Context.Response.OutputStream.Write($ProxyBytes, 0, $ProxyBytes.Length)
+      }
+      catch {
+        $ErrorJson = '{"connected":false,"error":"AutoDeploy backend on port 9000 is unavailable."}'
+        $ErrorBytes = [System.Text.Encoding]::UTF8.GetBytes($ErrorJson)
+        $Context.Response.StatusCode = 503
+        $Context.Response.ContentType = "application/json; charset=utf-8"
+        $Context.Response.ContentLength64 = $ErrorBytes.Length
+        $Context.Response.OutputStream.Write($ErrorBytes, 0, $ErrorBytes.Length)
+      }
+      $Context.Response.Close()
+      continue
+    }
+
     if ([string]::IsNullOrWhiteSpace($RelPath)) { $RelPath = "index.html" }
 
     $Candidate = [System.IO.Path]::GetFullPath((Join-Path $ResolvedPath $RelPath))
