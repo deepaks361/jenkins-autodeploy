@@ -140,3 +140,4 @@ Open **http://localhost:8090**.
 3. **GitHub Auto-Detection**: Push a commit to your GitHub repo (`git commit --allow-empty -m "test: trigger deploy" && git push`), click **Check GitHub Now** (or wait for the polling interval / webhook), and verify the new commit triggers a build.
 4. **Local Deployment & Repeatability**: Run two consecutive deployments and confirm `.deploy-manifest.json` updates its `buildNumber`, `deployedAt` timestamp, and `indexSha256` inside `DEPLOY_DIR`.
 5. **Failure Safety**: Introduce a TypeScript syntax error and run a build—verify Stage `Typecheck & Lint` halts cleanly and preserves the previous working website in `DEPLOY_DIR`.
+Latest deployment test: GitHub to Jenkins AutoDeploy.
