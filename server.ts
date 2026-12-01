@@ -26,6 +26,21 @@ import type {
 dotenv.config();
 
 const execFileAsync = promisify(execFile);
+const runNpmScript = (script: string, timeout: number) => {
+  if (process.platform === 'win32') {
+    return execFileAsync(
+      'cmd.exe',
+      ['/d', '/s', '/c', `npm run ${script}`],
+      { cwd: ROOT_DIR, timeout }
+    );
+  }
+
+  return execFileAsync(
+    'npm',
+    ['run', script],
+    { cwd: ROOT_DIR, timeout }
+  );
+};
 const ROOT_DIR = process.cwd();
 const CONFIG_PATH = path.resolve(ROOT_DIR, '.autodeploy-config.json');
 const HISTORY_PATH = path.resolve(ROOT_DIR, '.autodeploy-history.json');
@@ -1149,7 +1164,7 @@ async function startServer() {
     try {
       // Stage 1: Typecheck / Lint
       const s1Start = Date.now();
-      const lintOut = await execFileAsync('npm', ['run', 'lint'], { cwd: ROOT_DIR, timeout: 60000 });
+      const lintOut = await runNpmScript('lint', 60000);
       steps.push({
         stage: 'Typecheck & Lint',
         status: 'SUCCESS',
@@ -1159,7 +1174,7 @@ async function startServer() {
 
       // Stage 2: Build Production Bundle
       const s2Start = Date.now();
-      const buildOut = await execFileAsync('npm', ['run', 'build'], { cwd: ROOT_DIR, timeout: 120000 });
+      const buildOut = await runNpmScript('build', 120000);
       steps.push({
         stage: 'Build Website',
         status: 'SUCCESS',
